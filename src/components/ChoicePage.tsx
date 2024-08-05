@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useFetchAnime } from '../hooks/useFetchAnime';
 import { Anime, Choices } from '../Types';
 import AnimeCard from './AnimeCard';
 import Confetti from 'react-confetti';
@@ -7,28 +6,49 @@ import Confetti from 'react-confetti';
 const ChoicePage: React.FC = () => {
   const [choices, setChoices] = useState<Choices | null>(null);
   const [rounds, setRounds] = useState(0);
-  const [winner, setWinner] = useState<Anime | null>(null); // New state to track the winner
+  const [winner, setWinner] = useState<Anime | null>(null); // State to track the winner
   const [showConfetti, setShowConfetti] = useState(false); // State for confetti
-  
+
   const apiUrl = 'https://api.jikan.moe/v4/random/anime';
-  
 
   // Fetch anime data for two cards
-  const { data: anime1, fetchData: fetchAnime1 } = useFetchAnime(apiUrl);
-  const { data: anime2, fetchData: fetchAnime2 } = useFetchAnime(apiUrl);
+  const fetchValidAnime = async (): Promise<Anime | null> => {
+    let attempts = 0;
+    while (attempts < 5) { // Limit to 5 attempts to avoid infinite loops
+      const response = await fetch(apiUrl);
+      const animeData = await response.json();
+      const anime = animeData.data;
 
-  // Set initial choices when both anime are loaded
-  useEffect(() => {
+      // Check for "Hentai" in genres
+      const isHentai = anime.genres.some((genre: { name: string }) => genre.name.toLowerCase() === 'hentai');
+
+      if (!isHentai) {
+        return anime; // Return valid anime if it's not hentai
+      }
+      attempts++;
+    }
+    return null; // Return null if no valid anime found after retries
+  };
+
+  const loadChoices = async () => {
+    const anime1 = await fetchValidAnime();
+    const anime2 = await fetchValidAnime();
+
     if (anime1 && anime2) {
       setChoices({ anime1, anime2 });
     }
-  }, [anime1, anime2]);
+  };
+
+  // Load choices on initial render
+  useEffect(() => {
+    loadChoices();
+  }, []);
 
   // Handle choice of anime
   const handleChoice = (animeIndex: number) => {
     if (rounds >= 20) {
       console.log('Limit of 20 rounds reached');
-      return;
+      return; // Don't do anything if rounds limit is reached
     }
 
     // Check if it's the last round
@@ -41,18 +61,24 @@ const ChoicePage: React.FC = () => {
 
     // Fetch new data only for the non-clicked anime
     if (animeIndex === 1) {
-      // Keep anime1 the same and randomize anime2
-      fetchAnime2(); // Fetch new data for anime2
+      fetchValidAnime().then((newAnime) => {
+        if (newAnime) {
+          setChoices((prevChoices) => ({ ...prevChoices!, anime2: newAnime }));
+        }
+      });
     } else {
-      // Keep anime2 the same and randomize anime1
-      fetchAnime1(); // Fetch new data for anime1
+      fetchValidAnime().then((newAnime) => {
+        if (newAnime) {
+          setChoices((prevChoices) => ({ ...prevChoices!, anime1: newAnime }));
+        }
+      });
     }
 
     // Update the round count
     setRounds(prevRounds => prevRounds + 1);
   };
 
- // Display loading state if initial fetch is still ongoing
+  // Display loading state if initial fetch is still ongoing
   if (!choices) {
     return (
       <div className="choice-page bg-gradient-to-r from-blue-500 to-indigo-500 min-h-screen flex justify-center items-center text-white">
@@ -86,6 +112,7 @@ const ChoicePage: React.FC = () => {
 };
 
 export default ChoicePage;
+
 
 
 
