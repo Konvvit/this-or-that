@@ -4,6 +4,8 @@ import StartPage from './components/StartPage';
 import ChoicePage from './components/ChoicePage';
 import './App.css'; // Ensure this path is correct
 
+
+
 const App: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
