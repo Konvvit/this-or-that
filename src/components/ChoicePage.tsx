@@ -1,27 +1,47 @@
-// ChoicePage.tsx
 import React, { useEffect, useState } from 'react';
 import { useFetchAnime } from '../hooks/useFetchAnime';
-import { Anime, Choices, Genre } from '../Types'; // Ensure the path is correct
+import { Choices } from '../Types';
+import AnimeCard from './AnimeCard';
 
 const ChoicePage: React.FC = () => {
   const [choices, setChoices] = useState<Choices | null>(null);
+  const [rounds, setRounds] = useState(0);
   const apiUrl = 'https://api.jikan.moe/v4/random/anime';
+  
 
-  const { data: anime1, loading: loading1, error: error1 } = useFetchAnime(apiUrl);
-  const { data: anime2, loading: loading2, error: error2 } = useFetchAnime(apiUrl);
+  // Fetch anime data for two cards
+  const { data: anime1, fetchData: fetchAnime1 } = useFetchAnime(apiUrl);
+  const { data: anime2, fetchData: fetchAnime2 } = useFetchAnime(apiUrl);
 
+  // Set initial choices when both anime are loaded
   useEffect(() => {
     if (anime1 && anime2) {
       setChoices({ anime1, anime2 });
     }
   }, [anime1, anime2]);
 
-  const handleChoice = (chosenAnime: Anime) => {
-    console.log('You chose:', chosenAnime);
-    // You can implement logic to store the choice or navigate to another page here
+  // Handle choice of anime
+  const handleChoice = (animeIndex: number) => {
+    if (rounds >= 20) {
+      console.log('Limit of 20 rounds reached');
+      return;
+    }
+
+    // Fetch new data only for the non-clicked anime
+    if (animeIndex === 1) {
+      // Keep anime1 the same and randomize anime2
+      fetchAnime2(); // Fetch new data for anime2
+    } else {
+      // Keep anime2 the same and randomize anime1
+      fetchAnime1(); // Fetch new data for anime1
+    }
+
+    // Update the round count
+    setRounds(prevRounds => prevRounds + 1);
   };
 
-  if (loading1 || loading2) {
+  // Display loading state if initial fetch is still ongoing
+  if (!choices) {
     return (
       <div className="choice-page bg-gradient-to-r from-blue-500 to-indigo-500 min-h-screen flex justify-center items-center text-white">
         <p className="text-2xl">Loading...</p>
@@ -29,69 +49,36 @@ const ChoicePage: React.FC = () => {
     );
   }
 
-  if (error1 || error2) {
-    return (
-      <div className="choice-page bg-gradient-to-r from-blue-500 to-indigo-500 min-h-screen flex justify-center items-center text-white">
-        <p className="text-2xl">Error loading data</p>
-      </div>
-    );
-  }
-
   return (
     <div className="choice-page bg-gradient-to-r from-blue-500 to-indigo-500 min-h-screen flex flex-col justify-center items-center text-white">
-      <h2 className="text-2xl font-bold mb-4">Choose One:</h2>
-      <div className="flex gap-4 w-full justify-center">
+      <div className="flex justify-center items-center gap-8 mb-4">
         {choices && (
           <>
-            <div
-              className="flex flex-col justify-start items-start w-72 md:w-96 h-auto bg-white rounded-2xl gap-5 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-lg"
-              onClick={() => handleChoice(choices.anime1)}
-            >
-              {choices.anime1.images && choices.anime1.images.jpg && (
-                <img
-                  src={choices.anime1.images.jpg.large_image_url}
-                  alt={choices.anime1.title}
-                  className="w-full h-48 object-cover rounded-t-2xl"
-                />
-              )}
-              <div className="flex flex-col justify-items-start w-full h-1/2 p-4">
-                <h3 className="text-lg font-bold text-gray-800">{choices.anime1.title}</h3>
-                <p className="text-sm text-gray-600">
-                  {choices.anime1.genres
-                    ? choices.anime1.genres.map((genre: Genre) => genre.name).join(', ')
-                    : 'Unknown Genre'}
-                </p>
-              </div>
-            </div>
-
-            <div
-              className="flex flex-col justify-start items-start w-72 md:w-96 h-auto bg-white rounded-2xl gap-5 cursor-pointer transition-transform duration-300 hover:scale-105 hover:shadow-lg"
-              onClick={() => handleChoice(choices.anime2)}
-            >
-              {choices.anime2.images && choices.anime2.images.jpg && (
-                <img
-                  src={choices.anime2.images.jpg.large_image_url}
-                  alt={choices.anime2.title}
-                  className="w-full h-48 object-cover rounded-t-2xl"
-                />
-              )}
-              <div className="flex flex-col justify-items-start w-full h-1/2 p-4">
-                <h3 className="text-lg font-bold text-gray-800">{choices.anime2.title}</h3>
-                <p className="text-sm text-gray-600">
-                  {choices.anime2.genres
-                    ? choices.anime2.genres.map((genre: Genre) => genre.name).join(', ')
-                    : 'Unknown Genre'}
-                </p>
-              </div>
-            </div>
+            <AnimeCard anime={choices.anime1} onClick={() => handleChoice(1)} />
+            <h2 className="text-4xl font-bold mx-4">OR</h2>
+            <AnimeCard anime={choices.anime2} onClick={() => handleChoice(2)} />
           </>
         )}
       </div>
+      
     </div>
   );
 };
 
 export default ChoicePage;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

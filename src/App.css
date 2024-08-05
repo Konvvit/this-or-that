@@ -1,11 +1,21 @@
+/* App.css or your main CSS file */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
+body {
+    background-color: #3b82f6;
+    /* Set your desired color here */
+    margin: 0;
+    min-height: 100vh;
+    /* Ensure it takes up the full height */
+    display: flex;
+    flex-direction: column;
+}
 
 .App {
     transition: opacity 0.5s ease;
+    /* Smooth transition */
     opacity: 1;
 }
 
@@ -14,12 +24,38 @@
     transition: opacity 0.5s ease;
 }
 
+.App {
+    position: relative;
+    /* Required for absolute positioning of loading screen */
+}
+
 .choice-page {
+    background-color: #3b82f6;
+    /* Same as your StartPage */
     min-height: 100vh;
-    /* Ensure it takes full height */
+    /* Ensure it takes up the full height */
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     color: white;
+    /* Adjust text color as needed */
+}
+
+.loading-screen {
+    color: white;
+    /* Match your theme */
+    font-size: 24px;
+    /* Adjust font size */
+}
+
+
+/* CSS for Animecard.tsx */
+.custom-tilt-effect {
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.custom-tilt-effect:hover {
+    transform: scale(1.05) rotate(2deg) skewY(1deg);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
