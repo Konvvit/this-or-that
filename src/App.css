@@ -1,80 +1,61 @@
-/* App.css or your main CSS file */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-    background-color: #3b82f6;
-    /* Set your desired color here */
-    margin: 0;
-    min-height: 100vh;
-    /* Ensure it takes up the full height */
-    display: flex;
-    flex-direction: column;
+:root {
+  font-family: 'Segoe UI', sans-serif;
+  color: #202b25;
+  background: #f5f8f6;
+  font-synthesis: none;
+  letter-spacing: 0;
 }
-
-.App {
-    transition: opacity 0.5s ease;
-    /* Smooth transition */
-    opacity: 1;
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid #28724e; outline-offset: 5px; }
+.game-shell { max-width: 1120px; min-height: 100svh; margin: auto; padding: 28px 40px 20px; display: flex; flex-direction: column; }
+.game-header, .game-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.game-header { padding-bottom: 22px; border-bottom: 1px solid #dce5df; }
+.wordmark { color: #202b25; text-decoration: none; font-size: 17px; font-weight: 800; white-space: nowrap; }
+.wordmark span { color: #e87968; padding: 0 5px; }
+.edition { font-size: 14px; color: #52635a; }
+.game-content { width: 100%; max-width: 860px; margin: auto; padding: 32px 0; text-align: center; }
+.game-intro { min-height: 116px; }
+.eyebrow { margin: 0 0 8px; color: #28724e; font-weight: 600; font-size: 13px; }
+h1 { margin: 0; font-size: 38px; line-height: 1.2; font-weight: 750; }
+.round-label { color: #627068; font-size: 14px; margin: 12px 0 0; }
+.round-progress { display: block; appearance: none; border: 0; width: 160px; height: 4px; background: #dce5df; color: #28724e; margin: 4px auto 28px; border-radius: 2px; overflow: hidden; }
+.round-progress::-webkit-progress-bar { background: #dce5df; }
+.round-progress::-webkit-progress-value { background: #28724e; }
+.round-progress::-moz-progress-bar { background: #28724e; }
+.choice-grid { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 16px; }
+.food-card { display: block; width: 100%; overflow: hidden; border: 1px solid #dce5df; border-radius: 8px; padding: 0; color: inherit; background: white; text-align: left; }
+button.food-card { cursor: pointer; transition: transform 150ms ease, box-shadow 150ms ease; }
+button.food-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px #203b2514; border-color: #93af9e; }
+button.food-card:active { transform: translateY(0); }
+.food-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.food-caption { display: flex; flex-direction: column; gap: 5px; padding: 18px 20px; height: 116px; }
+.food-cuisine { color: #68776e; font-size: 13px; }
+.food-name { display: block; font-size: 21px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+.or-label { color: #8b5a4f; font-family: Georgia, serif; font-style: italic; font-size: 22px; }
+.restart-button { border: 0; padding: 12px; margin-top: 20px; background: transparent; color: #5c6e62; cursor: pointer; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.winner-section { max-width: 370px; margin: auto; }
+.replay-button { margin-top: 24px; padding: 12px 26px; border: 1px solid #28724e; border-radius: 6px; background: #28724e; color: white; cursor: pointer; font-weight: 600; }
+.replay-button:hover { background: #205e40; }
+.game-footer { color: #718077; padding-top: 18px; border-top: 1px solid #dce5df; font-size: 12px; }
+@media (max-width: 600px) {
+  .game-shell { padding: 20px 16px 16px; }
+  .game-content { padding: 30px 0; }
+  h1 { font-size: 32px; }
+  .choice-grid { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 8px; }
+  .food-caption { padding: 12px 10px; }
+  .food-name { font-size: 17px; }
+  .food-cuisine { font-size: 12px; }
+  .or-label { font-size: 17px; }
+  .game-footer { font-size: 11px; }
 }
-
-.fade-out {
-    opacity: 0;
-    transition: opacity 0.5s ease;
-}
-
-.App {
-    position: relative;
-    /* Required for absolute positioning of loading screen */
-}
-
-.choice-page {
-    background-color: #3b82f6;
-    /* Same as your StartPage */
-    min-height: 100vh;
-    /* Ensure it takes up the full height */
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    color: white;
-    /* Adjust text color as needed */
-}
-
-.loading-screen {
-    color: white;
-    /* Match your theme */
-    font-size: 24px;
-    /* Adjust font size */
-}
-
-
-/* CSS for Animecard.tsx */
-.custom-tilt-effect {
-    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-}
-
-.custom-tilt-effect:hover {
-    transform: scale(1.05) rotate(2deg) skewY(1deg);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-}
-
-/* CSS for ChoicePage.tsx */
-.winner-animation {
-    animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-    0% {
-        transform: scale(1);
-    }
-
-    50% {
-        transform: scale(1.1);
-    }
-
-    100% {
-        transform: scale(1);
-    }
+@media (prefers-reduced-motion: reduce) {
+  button.food-card { transition: none; }
+  button.food-card:hover { transform: none; }
 }
